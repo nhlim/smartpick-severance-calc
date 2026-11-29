@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>viewport check</title>
+<style>
+  body{font:13px/1.5 monospace;margin:0;padding:8px;background:#111;color:#eee}
+  .row{display:flex;gap:6px;align-items:flex-start;margin-bottom:8px}
+  iframe{border:1px solid #444;background:#fff;height:700px}
+  pre{margin:0 0 8px;white-space:pre-wrap}
+</style></head>
+<body>
+<pre id="out">measuring…</pre>
+<div class="row">
+  <iframe id="f320" width="320" src="/?w=320"></iframe>
+  <iframe id="f345" width="345" src="/?w=345"></iframe>
+  <iframe id="f375" width="375" src="/?w=375"></iframe>
+</div>
+<div class="row">
+  <iframe id="f414" width="414" src="/?w=414"></iframe>
+  <iframe id="f768" width="768" src="/?w=768"></iframe>
+</div>
+<script>
+function wide(doc){
+  var out=[];
+  var all=doc.querySelectorAll('body *');
+  for(var i=0;i<all.length;i++){
+    var r=all[i].getBoundingClientRect();
+    if(r.width>0 && r.right>doc.documentElement.clientWidth+0.5){
+      out.push(all[i].tagName+'.'+(all[i].className||'')+' right='+Math.round(r.right));
+    }
+  }
+  return out.slice(0,4).join(' | ');
+}
+function report(){
+  var lines=[];
+  [320,345,375,414,768].forEach(function(w){
+    var f=document.getElementById('f'+w), d=f.contentDocument;
+    if(!d || !d.documentElement){ lines.push(w+': 로드 안 됨'); return; }
+    var de=d.documentElement;
+    lines.push(w+'px: scrollWidth='+de.scrollWidth+' clientWidth='+de.clientWidth+
+      (de.scrollWidth>de.clientWidth ? '  ⚠ OVERFLOW '+wide(d) : '  ok'));
+  });
+  document.getElementById('out').textContent=lines.join('\n');
+}
+setTimeout(report, 2500);
+setTimeout(report2, 5000);
+function report2(){
+  var lines=[];
+  [320,345,375,414,768].forEach(function(w){
+    var f=document.getElementById('f'+w), d=f.contentDocument;
+    var de=d.documentElement;
+    lines.push(w+': scrollWidth='+de.scrollWidth+' clientWidth='+de.clientWidth+
+      (de.scrollWidth>de.clientWidth?' ⚠':' ok'));
+  });
+  document.getElementById('out').textContent=lines.join('\n');
+}
+</script>
+</body></html>
