@@ -591,11 +591,12 @@
     var localTax = Math.floor(incomeTax * 0.1);
     var net = Math.max(0, pay - incomeTax - localTax);
 
-    // 화면
-    $("severance").textContent = won(pay);
+    // 화면 (1년 미만은 법정 퇴직금 지급 의무가 없어 0원으로 표시)
+    var eligible = days >= 365;
+    $("severance").textContent = won(eligible ? pay : 0);
     $("avgDay").textContent = won(avg) + "원";
     $("daysOut").textContent = won(days);
-    $("netPay").textContent = won(net) + "원";
+    $("netPay").textContent = won(eligible ? net : 0) + "원";
 
     if (!periodOk) {
       $("periodText").innerHTML = "입사일과 퇴사일을 확인해 주세요.";
@@ -637,7 +638,9 @@
       ["+ 연차수당 3/12", won(leaveAdd) + "원"],
       ["3개월 총일수", d3 + "일"],
       ["1일 평균임금", "<span class='em'>" + won(avg) + "원</span>"],
-      ["× 30일 × 재직일수/365 (" + won(days) + "일)", "<span class='em'>" + won(pay) + "원</span>"]
+      ["× 30일 × 재직일수/365 (" + won(days) + "일)",
+        eligible ? "<span class='em'>" + won(pay) + "원</span>"
+                 : "<span class='em'>0원</span> (참고 " + won(pay) + "원)"]
     ];
     var h1 = "";
     for (var i = 0; i < sev.length; i++) h1 += "<tr><td>" + sev[i][0] + "</td><td>" + sev[i][1] + "</td></tr>";
